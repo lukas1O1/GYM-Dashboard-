@@ -83,12 +83,13 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 <input type="file" id="imp" accept="application/json" hidden>
 <script>
 const KEY='lukas-fit-v1';
-const PL={n:{1:'Oberkörper A',2:'Unterkörper A',4:'Oberkörper B',5:'Unterkörper B'},s:{1:'Ganzkörper',3:'Ganzkörper',6:'Ganzkörper'}};
+const PL={1:'Brust, Schulter und Trizeps',2:'Rücken und Bizeps',3:'Beine',4:'Brust und Rücken',5:'Schulter und Arme'},PS={1:'Ganzkörper',3:'Ganzkörper',5:'Ganzkörper'};
 const EX={
-'Oberkörper A':['Brust','Rücken','Schultern','Trizeps'],
-'Unterkörper A':['Oberschenkel vorne','Oberschenkel hinten','Waden','Bauch'],
-'Oberkörper B':['Brust','Rücken','Bizeps','Trizeps'],
-'Unterkörper B':['Oberschenkel vorne','Oberschenkel hinten und Po','Waden','Bauch'],
+'Brust, Schulter und Trizeps':['Brust','Schultern','Trizeps'],
+'Rücken und Bizeps':['Rücken','Bizeps'],
+'Beine':['Beine','Waden','Bauch'],
+'Brust und Rücken':['Brust','Rücken'],
+'Schulter und Arme':['Schultern','Bizeps','Trizeps'],
 'Ganzkörper':['Beine','Brust','Rücken','Schultern','Bizeps','Trizeps']};
 const TABS=[['today','Heute','<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'],['prog','Verlauf','<path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/>'],['set','Ziele','<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>']];
 let S={days:{},school:{},cfg:{}},noStore=false,tab='today';
@@ -101,7 +102,7 @@ const parse=s=>new Date(s+'T12:00:00');
 const add=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
 const mon=s=>add(s,-((parse(s).getDay()+6)%7));
 const day=s=>S.days[s]||{};
-const planOf=s=>(S.school[mon(s)]?PL.s:PL.n)[parse(s).getDay()];
+const planOf=s=>(S.school[mon(s)]?PS:PL)[parse(s).getDay()];
 const today=iso(new Date());let cur=today;
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const fmt=(v,n=0)=>v?v.toFixed(n).replace('.',','):'–';
@@ -157,8 +158,8 @@ function chart(a){
 function viewToday(){
   const d=day(cur),c=C(),wk=mon(cur),sch=!!S.school[wk],plan=planOf(cur),ex=plan?EX[plan]:[];
   const xs=[0,1,2,3,4,5,6].map(i=>day(add(wk,i))),tr=xs.filter(x=>x.train).length;
-  return `<label class="sw"><input type="checkbox" data-s="school" ${sch?'checked':''}>Berufsschulwoche (3 Einheiten statt 4)</label>
-  <div class="card hero"><div class="k">Training heute · Woche ${tr} von ${sch?3:4}</div><div class="plan">${plan||'Ruhetag'}</div>
+  return `<label class="sw"><input type="checkbox" data-s="school" ${sch?'checked':''}>Berufsschulwoche (nur 3 Einheiten: Mo, Mi, Fr)</label>
+  <div class="card hero"><div class="k">Training heute · Woche ${tr} von ${sch?3:5}</div><div class="plan">${plan||'Ruhetag'}</div>
   ${plan?ex.map((e,i)=>`<button class="ex ${d.ex&&d.ex[i]?'on':''}" data-a="ex" data-i="${i}"><span class="bx">${d.ex&&d.ex[i]?'✓':''}</span><span>${e}</span></button>`).join('')+`<button class="go ${d.train?'done':''}" data-a="train">${d.train?'Training erledigt ✓':'Training als erledigt markieren'}</button>`:'<p class="rest">Schlaf, Schritte, genug essen. Das ist heute dein Job.</p>'}</div>
   <div class="card"><h2>Ernährung und Schlaf</h2><div class="rings">${ring(d.kcal,c.kcal,'Kalorien','kcal','kcal','var(--y)')}${ring(d.prot,c.prot,'Protein','prot','g','var(--p)')}${ring(d.sleep,c.sleep,'Schlaf','sleep','Std.','var(--b)')}</div>
   <p class="sub">Die Schlafzeit steht in der Google Health App. Trag sie morgens hier ein.</p></div>
